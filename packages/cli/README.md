@@ -57,6 +57,27 @@ Versions follow `<typst-version>-npm.<packaging-revision>`. For example,
 `0.15.0-npm.0` contains Typst 0.15.0. The npm revision changes only when the
 packaging needs an update; it does not indicate a Typst prerelease.
 
+### Version dist-tags
+
+Every Typst release has a `typst-<version>` dist-tag that points at the newest
+packaging revision for that compiler, so you can stay on one Typst release
+while receiving packaging fixes without guessing the `-npm.N` suffix:
+
+```sh
+npm install --save-dev "@flukxr/typst-cli@typst-0.14.2"
+npm update @flukxr/typst-cli
+```
+
+Available tags:
+
+- `latest` — newest Typst release and packaging revision;
+- `legacy` — oldest supported Typst release;
+- `typst-<version>` — newest packaging revision of a specific Typst release
+  (for example `typst-0.15.1`).
+
+The `typst-<version>` tag moves automatically whenever a packaging-only
+revision is published.
+
 Packaging-only changes are listed in the project
 [changelog](https://github.com/flukxr/typst-cli/blob/main/CHANGELOG.md).
 
@@ -72,7 +93,7 @@ executable inside `node_modules` outside npm's package management.
 To stay on one Typst release while receiving packaging fixes:
 
 ```sh
-npm install --save-dev "@flukxr/typst-cli@^0.14.2-npm.0"
+npm install --save-dev "@flukxr/typst-cli@typst-0.14.2"
 npm update @flukxr/typst-cli
 ```
 
