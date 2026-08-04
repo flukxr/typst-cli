@@ -248,6 +248,7 @@ jobs:
         env:
           PACKAGE_VERSION: ${{ inputs.typst_version }}-npm.${{ inputs.revision }}
           LAUNCHER_TAG: ${{ inputs.launcher_tag }}
+          TYPST_VERSION: ${{ inputs.typst_version }}
         run: |
           set -euo pipefail
 
@@ -301,3 +302,10 @@ jobs:
             "@flukxr/typst-cli" \
             "$launcher" \
             "$LAUNCHER_TAG"
+
+          # The `typst-<version>` dist-tag always points at the newest launcher
+          # revision for that compiler (for example `typst-0.15.1` -> the latest
+          # `0.15.1-npm.N`), so consumers can install without knowing the
+          # `-npm.N` suffix: `npm i @flukxr/typst-cli@typst-0.15.1`. npm rejects
+          # tags that are themselves valid SemVer, hence the prefix.
+          npm dist-tag add "@flukxr/typst-cli@${PACKAGE_VERSION}" "typst-$TYPST_VERSION"
