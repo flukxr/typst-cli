@@ -227,6 +227,9 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
@@ -244,68 +247,13 @@ jobs:
           path: npm-packages
 
       - name: Publish platform packages, then launcher
-        shell: bash
         env:
           PACKAGE_VERSION: ${{ inputs.typst_version }}-npm.${{ inputs.revision }}
           LAUNCHER_TAG: ${{ inputs.launcher_tag }}
           TYPST_VERSION: ${{ inputs.typst_version }}
-        run: |
-          set -euo pipefail
-
-          publish_if_missing() {
-            local package_name="$1"
-            local tarball="$2"
-            local tag="$3"
-
-            test -f "$tarball"
-
-            if npm view "${package_name}@${PACKAGE_VERSION}" version >/dev/null 2>&1; then
-              echo "${package_name}@${PACKAGE_VERSION} is already published; ensuring ${tag} dist-tag"
-              npm dist-tag add "${package_name}@${PACKAGE_VERSION}" "$tag"
-              return
-            fi
-
-            local attempt
-            for attempt in 1 2 3 4 5; do
-              if npm publish "./$tarball" --access public --tag "$tag"; then
-                return
-              fi
-
-              if npm view "${package_name}@${PACKAGE_VERSION}" version >/dev/null 2>&1; then
-                echo "${package_name}@${PACKAGE_VERSION} became available after a concurrent publish; ensuring ${tag} dist-tag"
-                npm dist-tag add "${package_name}@${PACKAGE_VERSION}" "$tag"
-                return
-              fi
-
-              if [[ "$attempt" -eq 5 ]]; then
-                echo "Failed to publish ${package_name}@${PACKAGE_VERSION} after ${attempt} attempts" >&2
-                return 1
-              fi
-
-              echo "Publish attempt ${attempt} failed; retrying after registry propagation"
-              sleep "$((attempt * 5))"
-            done
-          }
-
-          launcher="npm-packages/flukxr-typst-cli-${PACKAGE_VERSION}.tgz"
-          test -f "$launcher"
-
-          while IFS= read -r tarball; do
-            [[ "$tarball" == "$launcher" ]] && continue
-            filename="${tarball##*/}"
-            package_stem="${filename%-${PACKAGE_VERSION}.tgz}"
-            package_name="@flukxr/${package_stem#flukxr-}"
-            publish_if_missing "$package_name" "$tarball" "$LAUNCHER_TAG"
-          done < <(find npm-packages -maxdepth 1 -name '*.tgz' -type f | sort)
-
-          publish_if_missing \
-            "@flukxr/typst-cli" \
-            "$launcher" \
-            "$LAUNCHER_TAG"
-
-          # The `typst-<version>` dist-tag always points at the newest launcher
-          # revision for that compiler (for example `typst-0.15.1` -> the latest
-          # `0.15.1-npm.N`), so consumers can install without knowing the
-          # `-npm.N` suffix: `npm i @flukxr/typst-cli@typst-0.15.1`. npm rejects
-          # tags that are themselves valid SemVer, hence the prefix.
-          npm dist-tag add "@flukxr/typst-cli@${PACKAGE_VERSION}" "typst-$TYPST_VERSION"
+        run: >-
+          node scripts/publish-packages.mjs
+          --dir npm-packages
+          --package-version "$PACKAGE_VERSION"
+          --tag "$LAUNCHER_TAG"
+          --typst-version "$TYPST_VERSION"
