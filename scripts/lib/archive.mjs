@@ -4,6 +4,11 @@ const ZIP_COMMAND =
   "Expand-Archive -LiteralPath $env:TYPST_ARCHIVE_PATH " +
   "-DestinationPath $env:TYPST_EXTRACT_PATH -Force";
 
+const TAR_FLAGS = Object.freeze({
+  "tar.gz": "-xzf",
+  "tar.xz": "-xJf"
+});
+
 export function extractionPlan(archivePath, destination, extension) {
   if (extension === "zip") {
     return {
@@ -19,11 +24,7 @@ export function extractionPlan(archivePath, destination, extension) {
     };
   }
 
-  const flag = extension === "tar.gz"
-    ? "-xzf"
-    : extension === "tar.xz"
-      ? "-xJf"
-      : null;
+  const flag = TAR_FLAGS[extension];
   if (!flag) throw new Error(`Unsupported archive extension: ${extension}`);
 
   return {

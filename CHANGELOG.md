@@ -10,6 +10,10 @@ to the Typst compiler itself, see the
   files in memory.
 - Isolate archive extraction command planning and pass Windows paths through
   environment variables.
+- Publish the npm README from the repository README so the two cannot drift.
+- Publish npm packages with a script instead of inline workflow shell.
+- Keep the scheduled release watcher from being disabled after 60 days of
+  repository inactivity.
 
 ## 0.15.0-npm.2 - 2026-07-15
 
