@@ -7,17 +7,53 @@
 Do not commit downloaded Typst binaries or generated package tarballs. They are
 created by the release workflow from official upstream releases.
 
-## Releases
+Tests live in `test/*.test.mjs` and run with Node's built-in test runner.
+`npm run check` parses every script, package, and test source file without
+executing it, so it catches syntax errors in the release tooling too.
 
-The scheduled watcher publishes the first npm packaging revision of a new
-stable upstream release as `<typst-version>-npm.0`. It intentionally does not
-invent later packaging revisions.
+## Local development
+
+Requires Node.js 20 or newer.
+
+```sh
+npm ci
+npm test
+npm run check
+```
+
+Build revision `npm.0` for Typst 0.15.0 on the current platform:
+
+```sh
+npm run build:platform -- --typst-version 0.15.0 --revision 0
+npm run build:meta -- --typst-version 0.15.0 --revision 0
+```
+
+Generated tarballs are written to `artifacts/` and are intentionally ignored by
+Git.
+
+## Releases
 
 Use the `Build and publish npm packages` workflow manually for packaging-only
 changes. Choose `launcher-only` when native binaries are unchanged and set
 `platform_revision` to the existing platform package revision. Use `full` only
 when platform packages must also change. Record packaging changes in
 `CHANGELOG.md` before publishing.
+
+### Automatic releases
+
+A scheduled GitHub Actions watcher checks the latest stable official Typst
+release every six hours. When `<typst-version>-npm.0` is not yet published, it
+dispatches the release workflow. It intentionally does not invent later
+packaging revisions. Typst prereleases and drafts are ignored.
+
+The workflow publishes platform packages before the launcher. If a run is
+interrupted after a partial publication, a later check retries it and skips
+package versions that already exist. npm authentication uses short-lived OIDC
+credentials through Trusted Publishing; no long-lived npm token is stored.
+
+The `Keep scheduled workflows active` workflow commits to the repository when it
+has been idle for 45 days, so GitHub does not disable the scheduled watcher
+after 60 days without activity.
 
 ## Commit messages
 

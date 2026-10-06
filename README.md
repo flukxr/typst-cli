@@ -73,7 +73,8 @@ revision of this npm distribution, not a Typst prerelease. The revision changes
 only when the packaging needs an update; platform dependencies always use exact
 versions.
 
-Packaging-only changes are recorded in the [changelog](CHANGELOG.md). Compiler
+Packaging-only changes are recorded in the
+[changelog](https://github.com/flukxr/typst-cli/blob/main/CHANGELOG.md). Compiler
 changes are documented by the upstream Typst project.
 
 Install a specific Typst version with:
@@ -81,6 +82,27 @@ Install a specific Typst version with:
 ```sh
 npm install --save-dev @flukxr/typst-cli@0.15.0-npm.0
 ```
+
+### Version dist-tags
+
+Every Typst release has a `typst-<version>` dist-tag that points at the newest
+packaging revision for that compiler, so you can stay on one Typst release while
+receiving packaging fixes without guessing the `-npm.N` suffix:
+
+```sh
+npm install --save-dev "@flukxr/typst-cli@typst-0.15.0"
+npm update @flukxr/typst-cli
+```
+
+Available tags:
+
+- `latest` — newest Typst release and packaging revision;
+- `legacy` — oldest supported Typst release;
+- `typst-<version>` — newest packaging revision of a specific Typst release
+  (for example `typst-0.15.0`).
+
+The `typst-<version>` tag moves automatically whenever a packaging-only revision
+is published.
 
 Use npm to update the CLI:
 
@@ -91,14 +113,6 @@ npm install --save-dev @flukxr/typst-cli@latest
 The native `typst update` command is blocked by the launcher because it would
 replace the executable inside `node_modules` without updating `package.json` or
 the lockfile. `typst update --help` remains available.
-
-To stay on a specific Typst release while accepting newer npm packaging fixes,
-use a semver range and run `npm update`:
-
-```sh
-npm install --save-dev "@flukxr/typst-cli@^0.14.2-npm.0"
-npm update @flukxr/typst-cli
-```
 
 ## Programmatic API
 
@@ -137,38 +151,6 @@ Builds and publications run on GitHub-hosted runners through npm Trusted
 Publishing. Publications made from the public repository include npm
 provenance. Native binaries are already contained in the platform packages;
 nothing is downloaded by an install script or when the CLI starts.
-
-## Automatic releases
-
-A scheduled GitHub Actions watcher checks the latest stable official Typst
-release every six hours. When `<typst-version>-npm.0` is not yet published, it
-dispatches the regular release workflow. Typst prereleases and drafts are
-ignored.
-
-The workflow publishes platform packages before the launcher. If a run is
-interrupted after a partial publication, a later check retries it and skips
-package versions that already exist. npm authentication uses short-lived OIDC
-credentials through Trusted Publishing; no long-lived npm token is stored.
-
-## Local development
-
-Requires Node.js 20 or newer.
-
-```sh
-npm ci
-npm test
-npm run check
-```
-
-Build revision `npm.0` for Typst 0.15.0 on the current platform:
-
-```sh
-npm run build:platform -- --typst-version 0.15.0 --revision 0
-npm run build:meta -- --typst-version 0.15.0 --revision 0
-```
-
-Generated tarballs are written to `artifacts/` and are intentionally ignored by
-Git.
 
 ## Licenses
 

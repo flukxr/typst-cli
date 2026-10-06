@@ -62,7 +62,7 @@ async function main() {
     path.join(packageDir, "update-policy.cjs")
   );
   await fs.copyFile(path.join(ROOT, "packages", "cli", "bin", "typst.cjs"), path.join(packageDir, "bin", "typst.cjs"));
-  await fs.copyFile(path.join(ROOT, "packages", "cli", "README.md"), path.join(packageDir, "README.md"));
+  await fs.copyFile(path.join(ROOT, "README.md"), path.join(packageDir, "README.md"));
   await fs.copyFile(path.join(ROOT, "LICENSE"), path.join(packageDir, "LICENSE"));
   await fs.chmod(path.join(packageDir, "bin", "typst.cjs"), 0o755);
 
