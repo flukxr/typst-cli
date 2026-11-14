@@ -35,6 +35,7 @@ on:
         options:
           - latest
           - legacy
+          - next
 
 concurrency:
   group: npm-build-${{ inputs.typst_version }}-${{ inputs.revision }}
@@ -50,6 +51,9 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       package-count: ${{ steps.plan.outputs.package-count }}
+      # The only source of the npm version. Later jobs must read it from here
+      # instead of rebuilding it: prereleases use `.npm.`, stable `-npm.`.
+      package-version: ${{ steps.plan.outputs.package-version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -58,9 +62,13 @@ jobs:
         id: plan
         env:
           TYPST_VERSION: ${{ inputs.typst_version }}
+          REVISION: ${{ inputs.revision }}
+          LAUNCHER_TAG: ${{ inputs.launcher_tag }}
         run: >-
           node scripts/release-plan.mjs
           --typst-version "$TYPST_VERSION"
+          --revision "$REVISION"
+          --launcher-tag "$LAUNCHER_TAG"
 
   build-platform:
     name: Build ${{ matrix.target }}
@@ -213,14 +221,14 @@ jobs:
       - name: Upload complete package set
         uses: actions/upload-artifact@v7
         with:
-          name: npm-packages-${{ inputs.typst_version }}-npm.${{ inputs.revision }}
+          name: npm-packages-${{ needs.plan.outputs.package-version }}
           path: npm-packages/*.tgz
           if-no-files-found: error
           retention-days: 14
 
   publish:
     name: Publish to npm
-    needs: collect
+    needs: [plan, collect]
     if: ${{ always() && needs.collect.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -243,12 +251,12 @@ jobs:
       - name: Download complete package set
         uses: actions/download-artifact@v8
         with:
-          name: npm-packages-${{ inputs.typst_version }}-npm.${{ inputs.revision }}
+          name: npm-packages-${{ needs.plan.outputs.package-version }}
           path: npm-packages
 
       - name: Publish platform packages, then launcher
         env:
-          PACKAGE_VERSION: ${{ inputs.typst_version }}-npm.${{ inputs.revision }}
+          PACKAGE_VERSION: ${{ needs.plan.outputs.package-version }}
           LAUNCHER_TAG: ${{ inputs.launcher_tag }}
           TYPST_VERSION: ${{ inputs.typst_version }}
         run: >-

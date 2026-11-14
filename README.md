@@ -98,6 +98,8 @@ Available tags:
 
 - `latest` — newest Typst release and packaging revision;
 - `legacy` — oldest supported Typst release;
+- `next` — a Typst release candidate, when one is published (prereleases never
+  move `latest`);
 - `typst-<version>` — newest packaging revision of a specific Typst release
   (for example `typst-0.15.0`).
 

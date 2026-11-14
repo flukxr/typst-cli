@@ -14,6 +14,9 @@ to the Typst compiler itself, see the
 - Publish npm packages with a script instead of inline workflow shell.
 - Keep the scheduled release watcher from being disabled after 60 days of
   repository inactivity.
+- Compute the npm package version once in the release plan, so publishing a
+  Typst prerelease no longer looks for a tarball with the wrong separator.
+- Publish Typst prereleases only under the `next` dist-tag.
 
 ## 0.15.0-npm.2 - 2026-07-15
 
