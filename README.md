@@ -118,24 +118,17 @@ the lockfile. `typst update --help` remains available.
 
 ## Programmatic API
 
-`typstPath` is the absolute path to the selected native executable. `version`
-is the upstream Typst version, such as `0.15.0`.
+This package only locates the compiler: `typstPath` is the absolute path to
+the native executable and `version` is the upstream Typst version, such as
+`0.15.0`.
 
 ```js
-const { spawnSync } = require("node:child_process");
 const { typstPath, version } = require("@flukxr/typst-cli");
-
-console.log(`Using Typst ${version}`);
-
-const result = spawnSync(
-  typstPath,
-  ["compile", "main.typ", "main.pdf"],
-  { stdio: "inherit" },
-);
-
-if (result.error) throw result.error;
-process.exitCode = result.status ?? 1;
 ```
+
+For a typed Node.js API on top of it, see
+[`@flukxr/typst-api`](https://github.com/flukxr/typst-api), which finds this
+package automatically.
 
 ## Binary provenance and verification
 
