@@ -55,6 +55,11 @@ The `Keep scheduled workflows active` workflow commits to the repository when it
 has been idle for 45 days, so GitHub does not disable the scheduled watcher
 after 60 days without activity.
 
+When GitHub finds no hosted runner for a job ("The job was not acquired by
+Runner"), `Rerun runner failures` reruns the failed jobs, up to three attempts.
+It reruns nothing if any failed job has another cause, so real failures stay
+red.
+
 ## Commit messages
 
 Use Conventional Commits without quotes around the description:
